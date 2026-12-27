@@ -1,0 +1,42 @@
+name: Flutter Android ARM64 Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend/**"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: flutter pub get
+
+      - name: Build Android ARM64 APK
+        working-directory: frontend
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qnotes-android-arm64
+          path: frontend/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
